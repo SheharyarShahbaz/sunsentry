@@ -80,7 +80,16 @@ const serverless = {
     if (kind === 'session' && sessionResults.has(id)) return Promise.resolve(sessionResults.get(id));
     return Promise.reject(new Error('This uploaded site was analysed in an earlier visit and is not kept online. Upload it again.'));
   },
-  upload: (files) => fetch('/api/inspect', { method: 'POST', body: formWith(files) }).then(handle).then((u) => ({ ...u, serverless: true })),
+  upload: async (files, onProgress) => {
+    // shrink in the browser first (the online request limit is ~4 MB)
+    const { shrinkFiles } = await import('./shrink.js');
+    const rawMb = [...files].reduce((t, f) => t + f.size, 0) / 1e6;
+    const shrunk = await shrinkFiles(files, onProgress);
+    const sendMb = shrunk.file.size / 1e6;
+    if (sendMb > 4.3) throw new Error(`Even after averaging to 15-minute readings the upload is ${sendMb.toFixed(1)} MB; the online limit is about 4 MB. Upload a shorter period (about one year).`);
+    const u = await fetch('/api/inspect', { method: 'POST', body: formWith([shrunk.file]) }).then(handle);
+    return { ...u, serverless: true, uploadFiles: [shrunk.file], shrink: { rawMb: +rawMb.toFixed(1), sendMb: +sendMb.toFixed(2), files: shrunk.files, averaged: shrunk.averaged } };
+  },
   createSite: (body, files) =>
     fetch('/api/analyze', { method: 'POST', body: formWith(files, { site: JSON.stringify(body) }) })
       .then(handle)

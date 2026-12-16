@@ -21,6 +21,7 @@ function Upload({ onUploaded }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState(null);
   const [drag, setDrag] = useState(false);
+  const [progress, setProgress] = useState(null);
   const input = useRef(null);
   const [offlineMode, setOfflineMode] = useState(STATIC);
   useEffect(() => { api.mode().then((m) => setOfflineMode(m === 'static')); }, []);
@@ -29,7 +30,11 @@ function Upload({ onUploaded }) {
     const files = [...fileList];
     if (!files.length) return;
     setBusy(true); setErr(null);
-    try { onUploaded(await api.upload(files), files); } catch (e) { setErr(e.message); } finally { setBusy(false); }
+    setProgress(null);
+    try {
+      const u = await api.upload(files, (done, total) => setProgress({ done, total }));
+      onUploaded(u, u.uploadFiles ?? files);
+    } catch (e) { setErr(e.message); } finally { setBusy(false); }
   };
 
   return (
@@ -50,11 +55,11 @@ function Upload({ onUploaded }) {
         onKeyDown={(e) => e.key === 'Enter' && input.current?.click()}
       >
         <input ref={input} type="file" multiple accept=".csv,.zip" hidden onChange={(e) => send(e.target.files)} />
-        {busy ? (<><div className="spinner" /><p>Uploading and reading columns…</p></>) : (
+        {busy ? (<><div className="spinner" /><p>{progress && progress.total > 1 && progress.done < progress.total ? `Preparing files in your browser: ${progress.done} of ${progress.total}…` : 'Uploading and reading columns…'}</p></>) : (
           <>
             <div className="drop-icon">⇪</div>
             <p><b>Drop files here</b> or click to choose</p>
-            <p className="muted small">.csv or .zip, up to 300 MB</p>
+            <p className="muted small">.csv or .zip: one or many files, e.g. a year of daily files</p>
           </>
         )}
       </div>
@@ -95,7 +100,7 @@ function Details({ up, files, onChecked, onBack }) {
     <form className="panel" onSubmit={submit}>
       <div className="panel-head">
         <h2>Site details</h2>
-        <p className="muted">{up.files} file(s), {up.size_mb} MB uploaded. We guessed the columns; check them.</p>
+        <p className="muted">{up.shrink ? `${up.shrink.files} file(s), ${up.shrink.rawMb} MB, averaged to 15-minute readings in your browser and sent as ${up.shrink.sendMb} MB.` : `${up.files} file(s), ${up.size_mb} MB uploaded.`} We guessed the columns; check them.</p>
       </div>
       <div className="form-grid">
         <label className="span-2">Site name<input required value={form.name} onChange={set('name')} placeholder="e.g. Arbuckle orchard plant" /></label>
