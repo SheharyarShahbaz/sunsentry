@@ -70,7 +70,7 @@ function Upload({ onUploaded }) {
   );
 }
 
-function Details({ up, onChecked, onBack }) {
+function Details({ up, files, onChecked, onBack }) {
   const [mapping, setMapping] = useState(up.guess);
   const [form, setForm] = useState({ name: '', latitude: '', longitude: '', capacity_kw: '', tilt_deg: '', azimuth_deg: '180', timezone: '', power_unit: 'auto' });
   const [busy, setBusy] = useState(false);
@@ -87,7 +87,7 @@ function Details({ up, onChecked, onBack }) {
         azimuth_deg: form.azimuth_deg === '' ? null : Number(form.azimuth_deg), timezone: form.timezone || null,
         power_unit: form.power_unit, mapping,
       };
-      onChecked(await api.createSite(body));
+      onChecked(await api.createSite(body, files));
     } catch (e2) { setErr(e2.message); } finally { setBusy(false); }
   };
 
@@ -139,7 +139,7 @@ function Details({ up, onChecked, onBack }) {
       {err && <p className="error">{err}</p>}
       <div className="actions">
         <button type="button" className="btn btn-ghost" onClick={onBack}>Back</button>
-        <button className="btn" disabled={busy}>{busy ? 'Checking…' : 'Check my data →'}</button>
+        <button className="btn" disabled={busy}>{busy ? (up.serverless ? 'Analysing your plant… (1–3 min)' : 'Checking…') : (up.serverless ? 'Check and analyse →' : 'Check my data →')}</button>
       </div>
     </form>
   );
@@ -226,6 +226,7 @@ export default function NewSite({ onDone }) {
   const [step, setStep] = useState(0);
   const [up, setUp] = useState(null);
   const [check, setCheck] = useState(null);
+  const [files, setFiles] = useState(null);
   return (
     <div className="site-view">
       <div className="site-head">
@@ -236,8 +237,8 @@ export default function NewSite({ onDone }) {
         </div>
       </div>
       <Stepper step={step} />
-      {step === 0 && <Upload onUploaded={(u) => { setUp(u); setStep(1); }} />}
-      {step === 1 && up && <Details up={up} onBack={() => setStep(0)} onChecked={(c) => { setCheck(c); setStep(2); }} />}
+      {step === 0 && <Upload onUploaded={(u, f) => { setUp(u); setFiles(f); setStep(1); }} />}
+      {step === 1 && up && <Details up={up} files={files} onBack={() => setStep(0)} onChecked={(c) => { if (c.session_id) { onDone(c.session_id, 'session'); return; } setCheck(c); setStep(2); }} />}
       {step === 2 && check && <Check check={check} onBack={() => setStep(1)} onRun={() => setStep(3)} />}
       {step === 3 && check && <Run siteId={check.site_id} onDone={onDone} />}
     </div>

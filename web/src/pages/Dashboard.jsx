@@ -22,7 +22,7 @@ const MODEL_LABEL = { random_forest: 'Random forest', physics_coldstart: 'Physic
 function parseRoute(route) {
   const parts = route.replace(/^#\/app\/?/, '').split('/').filter(Boolean);
   if (parts[0] === 'new') return { view: 'new' };
-  if (parts[0] === 'demo' || parts[0] === 'uploaded') return { view: 'site', kind: parts[0], id: parts[1] };
+  if (parts[0] === 'demo' || parts[0] === 'uploaded' || parts[0] === 'session') return { view: 'site', kind: parts[0], id: parts[1] };
   return { view: 'site', kind: 'demo', id: '1283' };
 }
 
@@ -43,7 +43,7 @@ function Sidebar({ sites, current }) {
         <p className="side-title">Your sites</p>
         {(sites?.uploaded ?? []).length === 0 && <p className="side-empty">No uploads yet.</p>}
         {(sites?.uploaded ?? []).map((s) => (
-          <a key={s.id} href={`#/app/uploaded/${s.id}`} className={`side-item ${current.kind === 'uploaded' && current.id === s.id ? 'active' : ''}`}>
+          <a key={s.id} href={`#/app/${s.kind}/${s.id}`} className={`side-item ${current.kind === s.kind && current.id === s.id ? 'active' : ''}`}>
             <span className="side-name">{s.name}</span>
             <span className="side-meta">{s.has_results ? `${s.error_pct ?? '–'}% error` : 'not run yet'}</span>
           </a>
@@ -477,7 +477,7 @@ export default function Dashboard({ route }) {
       <Sidebar sites={sites} current={current} />
       <main className="app-main">
         {current.view === 'new' ? (
-          <NewSite onDone={(id) => { refresh(); window.location.hash = `#/app/uploaded/${id}`; }} />
+          <NewSite onDone={(id, kind = 'uploaded') => { refresh(); window.location.hash = `#/app/${kind}/${id}`; }} />
         ) : (
           <SiteView kind={current.kind} id={current.id} />
         )}

@@ -22,7 +22,11 @@ function mode() {
   if (STATIC) return Promise.resolve('static');
   if (!modePromise) {
     modePromise = fetch('/api/health')
-      .then((r) => (r.ok && (r.headers.get('content-type') || '').includes('json') ? 'server' : 'static'))
+      .then(async (r) => {
+        if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) return 'static';
+        const body = await r.json();
+        return body.mode === 'serverless' ? 'serverless' : 'server';
+      })
       .catch(() => 'static');
   }
   return modePromise;
@@ -55,7 +59,43 @@ const offlineApi = {
   job: offline,
 };
 
-const route = (name) => (...args) => mode().then((m) => (m === 'server' ? server : offlineApi)[name](...args));
+// Serverless (Vercel): one request does check + run and returns the results; they live in this browser tab.
+const sessionResults = new Map();
+let sessionCount = 0;
+const formWith = (files, extra) => {
+  const fd = new FormData();
+  for (const f of files) fd.append('files', f);
+  for (const [k, v] of Object.entries(extra ?? {})) fd.append(k, v);
+  return fd;
+};
+const serverless = {
+  sites: () => staticJson('sites.json').then((s) => ({
+    ...s,
+    uploaded: [...sessionResults.entries()].map(([id, r]) => ({
+      id, kind: 'session', name: r.site?.name ?? `Site ${id}`, has_results: true, error_pct: r.model?.error_pct ?? null,
+    })),
+  })),
+  results: (kind, id) => {
+    if (kind === 'demo') return staticJson(`demo-${id}.json`);
+    if (kind === 'session' && sessionResults.has(id)) return Promise.resolve(sessionResults.get(id));
+    return Promise.reject(new Error('This uploaded site was analysed in an earlier visit and is not kept online. Upload it again.'));
+  },
+  upload: (files) => fetch('/api/inspect', { method: 'POST', body: formWith(files) }).then(handle).then((u) => ({ ...u, serverless: true })),
+  createSite: (body, files) =>
+    fetch('/api/analyze', { method: 'POST', body: formWith(files, { site: JSON.stringify(body) }) })
+      .then(handle)
+      .then((res) => {
+        if (!res.results) return res.check;
+        const id = String(++sessionCount);
+        sessionResults.set(id, { ...res.results, kind: 'session', id });
+        return { ...res.check, session_id: id };
+      }),
+  run: offline,
+  job: offline,
+};
+
+const route = (name) => (...args) =>
+  mode().then((m) => (m === 'server' ? server : m === 'serverless' ? serverless : offlineApi)[name](...args));
 
 export const api = {
   sites: route('sites'),
