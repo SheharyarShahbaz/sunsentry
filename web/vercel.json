@@ -3,7 +3,7 @@
     "api/index.py": {
       "maxDuration": 300,
       "includeFiles": "_server/**",
-      "excludeFiles": "{node_modules/**,dist/**,public/**,src/**,.vercel/**}"
+      "excludeFiles": "{node_modules/**,dist/**,public/**,src/**,**/tests/**,**/__pycache__/**}"
     }
   },
   "rewrites": [

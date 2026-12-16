@@ -3,3 +3,6 @@ webapp_data/
 web/node_modules/
 __pycache__/
 *.pyc
+
+.vercel
+.env*
