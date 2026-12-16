@@ -188,7 +188,8 @@ def build_site(
 
 
 def write_config(path: Path, site: dict, mapping: dict[str, str | None], data_dir: Path,
-                 file_prefix: str, years: list[int], units: dict[str, str] | None = None) -> None:
+                 file_prefix: str, years: list[int], units: dict[str, str] | None = None,
+                 feature_set: str = "extended") -> None:
     required = {mapping["timestamp"]: "timestamp", mapping["ac_power"]: "ac_power_kw",
                 mapping["poa"]: "poa_irradiance_w_m2"}
     for role in ("ambient_temp", "module_temp", "wind"):
@@ -212,7 +213,7 @@ def write_config(path: Path, site: dict, mapping: dict[str, str | None], data_di
             "years": years,
         },
         "columns": {"required": required, "optional": {}},
-        "model": {"feature_set": "extended"},
+        "model": {"feature_set": feature_set},
     }
     if units:
         cfg["units"] = units

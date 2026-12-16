@@ -105,7 +105,8 @@ async def analyze(files: list[UploadFile] = File(...), site: str = Form(...)) ->
             return {"check": check}
         units = {"ac_power_kw": body["power_unit"]} if body.get("power_unit") in ("kW", "W", "MW") else None
         cfg_path = work / "config.yaml"
-        write_config(cfg_path, {**body, "system_id": int(sid)}, mapping, data_dir, prefix, check["summary"]["years"], units)
+        write_config(cfg_path, {**body, "system_id": int(sid)}, mapping, data_dir, prefix, check["summary"]["years"], units,
+                     feature_set="basic")  # online: no pvlib clear-sky model
 
         from solarcheck import cli  # imported here: heavy
 
