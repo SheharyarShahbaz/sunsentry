@@ -99,13 +99,14 @@ async def analyze(files: list[UploadFile] = File(...), site: str = Form(...)) ->
         csvs = await _save(files, work)
         data_dir = work / "data"
         prefix = f"site_{sid}"
-        check = build_site(csvs, mapping, data_dir, prefix)
+        check = build_site(csvs, mapping, data_dir, prefix, float(body["latitude"]), float(body["longitude"]),
+                           body.get("timezone") or None)
         check["site_id"] = sid
         if not check["ok"]:
             return {"check": check}
         units = {"ac_power_kw": body["power_unit"]} if body.get("power_unit") in ("kW", "W", "MW") else None
         cfg_path = work / "config.yaml"
-        write_config(cfg_path, {**body, "system_id": int(sid)}, mapping, data_dir, prefix, check["summary"]["years"], units,
+        write_config(cfg_path, {**body, "system_id": int(sid)}, {**mapping, "timestamp": check["timestamp_column"]}, data_dir, prefix, check["summary"]["years"], units,
                      feature_set="basic")  # online: no pvlib clear-sky model
 
         from solarcheck import cli  # imported here: heavy
@@ -131,6 +132,7 @@ async def analyze(files: list[UploadFile] = File(...), site: str = Form(...)) ->
             tail = "\n".join(log.getvalue().strip().splitlines()[-8:])
             raise HTTPException(422, f"The pipeline could not build daily totals from this data.\n{tail}")
         results = build_results(site_out, cfg_path)
+        results["cleaning"] = check.get("notes", [])
         results["run"] = {"stopped_at": stopped_at, "log_tail": log.getvalue().strip().splitlines()[-30:]}
         return {"check": check, "results": results}
     except UploadError as exc:

@@ -162,6 +162,12 @@ function Check({ check, onRun, onBack }) {
           </li>
         ))}
       </ul>
+      {check.notes?.length > 0 && (
+        <div className="need">
+          <p className="side-title">Cleaned automatically</p>
+          <ul>{check.notes.map((n) => <li key={n}>{n}</li>)}</ul>
+        </div>
+      )}
       <p className={check.ok ? 'ok-msg' : 'error'}>{check.message}</p>
       <div className="actions">
         <button className="btn btn-ghost" onClick={onBack}>Back</button>

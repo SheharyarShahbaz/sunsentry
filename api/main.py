@@ -183,14 +183,14 @@ def create_site(body: SiteIn) -> dict:
     data_dir = site_dir / "data"
     prefix = f"site_{sid}"
     try:
-        check = build_site(files, body.mapping, data_dir, prefix)
+        check = build_site(files, body.mapping, data_dir, prefix, body.latitude, body.longitude, body.timezone)
     except UploadError as exc:
         raise HTTPException(400, str(exc)) from exc
     if check["ok"]:
         units = {"ac_power_kw": body.power_unit} if body.power_unit in ("kW", "W", "MW") else None
         site = body.model_dump()
         site["system_id"] = int(sid)
-        write_config(site_dir / "config.yaml", site, body.mapping, data_dir, prefix,
+        write_config(site_dir / "config.yaml", site, {**body.mapping, "timestamp": check["timestamp_column"]}, data_dir, prefix,
                      check["summary"]["years"], units)
     check["site_id"] = sid
     return check

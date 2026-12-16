@@ -440,6 +440,13 @@ function SiteView({ kind, id }) {
         </div>
       </div>
 
+      {res.cleaning?.length > 0 && (
+        <div className="panel notes">
+          <div className="panel-head"><h2>Cleaned automatically</h2><p className="muted">What SunSentry fixed in the uploaded files before analysing them.</p></div>
+          {res.cleaning.map((n) => <p key={n}>✓ {n}</p>)}
+        </div>
+      )}
+
       {res.notes && (
         <div className="panel notes">
           <div className="panel-head"><h2>Engineer's notes</h2></div>
