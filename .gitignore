@@ -1,0 +1,5 @@
+.venv/
+webapp_data/
+web/node_modules/
+__pycache__/
+*.pyc

@@ -1,0 +1,40 @@
+{
+  "model": "physics_coldstart",
+  "features": [
+    "poa_irradiation_kwh_m2",
+    "ambient_daylight_mean_c",
+    "module_daylight_mean_c",
+    "doy_sin",
+    "doy_cos",
+    "clearsky_poa_kwh_m2",
+    "clear_sky_index",
+    "max_solar_elevation_deg",
+    "day_length_h",
+    "poa_temp_corrected_kwh_m2",
+    "pr_lag1",
+    "pr_roll7",
+    "month_sin",
+    "month_cos"
+  ],
+  "target": "energy_kwh",
+  "training_rows": 347,
+  "training_start": "2015-01-01",
+  "training_end": "2015-12-31",
+  "evaluation_metrics": {
+    "model": "physics_coldstart",
+    "test_days": 317.0,
+    "total_abs_error_pct": 13.068942382416262,
+    "mae_kwh": 205.85322833911948,
+    "rmse_kwh": 370.35480129600825,
+    "r2": 0.7791873484022132,
+    "improvement_vs_baseline_pct": 58.48172999643919,
+    "tae_pct_DJF": 33.55132871860832,
+    "tae_pct_MAM": 8.071111608227433,
+    "tae_pct_JJA": 16.236784753611893,
+    "tae_pct_SON": 8.18788301985612
+  },
+  "dropped_features": [
+    "wind_daylight_mean_m_s"
+  ],
+  "feature_set": "extended"
+}

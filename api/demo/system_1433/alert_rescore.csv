@@ -1,0 +1,11 @@
+group,metric,flagged_days,days,rate_pct
+all usable days (original scoring),false_alarm_rate,70,347,20.2
+"normal months (excl. Feb, Jul)",false_alarm_rate,31,293,10.6
+"normal months, DJF",false_alarm_rate,13,60,21.7
+"normal months, MAM",false_alarm_rate,10,85,11.8
+"normal months, JJA",false_alarm_rate,0,60,0.0
+"normal months, SON",false_alarm_rate,8,88,9.1
+fault months Feb + Jul,detection_rate,39,54,72.2
+fault month Feb,detection_rate,11,23,47.8
+fault month Jul,detection_rate,28,31,90.3
+sustained alerts,in_Feb_or_Jul,6,9,66.7

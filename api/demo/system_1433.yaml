@@ -1,0 +1,35 @@
+# Site connection card for NREL PVDAQ system 1433 (P6 cross-site test).
+# The pipeline only READS from data.path; it never modifies the source data.
+# Data notes (2015): 15-minute interval; no wind sensor in any file.
+
+site:
+  system_id: 1433
+  name: "NREL RSF1"
+  latitude: 39.7404
+  longitude: -105.1719
+  capacity_kw: 449.28
+  tilt_deg: 10
+  azimuth_deg: 180
+  timezone: null  # listed: America/Denver; detected by the timezone check
+
+data:
+  path: "D:/PSDS Project (Solar)/other_sites/system_1433"
+  file_pattern: "system_1433__date_*.csv"   # searched recursively under path
+  date_from_filename: "%Y_%m_%d"
+  years: [2015]
+
+# Source column name -> standard pipeline name.
+columns:
+  required:
+    measured_on: timestamp
+    ac_power__5069: ac_power_kw
+    poa_irradiance__5061: poa_irradiance_w_m2
+    ambient_temp__5062: ambient_temp_c
+    module_temp__5063: module_temp_c
+    # no wind column exists for this site
+  optional: {}
+
+# Model features: basic (original 6) | extended (+ clear-sky index, sun position, temperature-corrected
+# POA, lagged performance ratio, cyclical month) | extended_no_lag. See README "Features".
+model:
+  feature_set: extended

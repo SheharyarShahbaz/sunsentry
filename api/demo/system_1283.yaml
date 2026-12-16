@@ -1,0 +1,40 @@
+# Site connection card for NREL PVDAQ system 1283.
+# The pipeline only READS from data.path; it never modifies the source data.
+
+site:
+  system_id: 1283
+  name: "NREL Research Support Facility II"
+  latitude: 39.7409
+  longitude: -105.1711
+  capacity_kw: 408.24
+  ac_capacity_kw: 500  # 2 x 250 kW inverters (AC)
+  tilt_deg: 10
+  azimuth_deg: 165
+  timezone: null  # detected in P2
+
+data:
+  path: "D:/PSDS Project (Solar)/solar_data/data/raw/system_1283"
+  file_pattern: "system_1283__date_*.csv"   # searched recursively under path
+  date_from_filename: "%Y_%m_%d"
+  years: [2013, 2014]  # add 2015 here to include it
+
+# Source column name -> standard pipeline name.
+columns:
+  required:
+    measured_on: timestamp
+    ac_power_metered_kw__1040: ac_power_kw
+    poa_irradiance__1055: poa_irradiance_w_m2
+    ambient_temp__1053: ambient_temp_c
+    module_temp__1056: module_temp_c
+    wind_speed__1051: wind_m_s
+  optional:
+    ac_meter_1_power_kw__1041: meter1_power_kw
+    ac_meter_2_power_kw__1042: meter2_power_kw
+    inv1_ac_power_kw__1043: inverter1_power_kw
+    inv2_ac_power_kw__1047: inverter2_power_kw
+    ac_power__1137: ac_power_calculated  # units: W (not kW)
+
+# Model features: basic (original 6) | extended (+ clear-sky index, sun position, temperature-corrected
+# POA, lagged performance ratio, cyclical month) | extended_no_lag. See README "Features".
+model:
+  feature_set: extended

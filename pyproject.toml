@@ -1,0 +1,38 @@
+[project]
+name = "solar-pipeline"
+version = "0.1.0"
+description = "Reusable solar PV data-check and performance pipeline"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.168.1",
+    "jinja2>=3.1.6",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.4",
+    "pandas>=3.1.1",
+    "pvlib>=0.16.1",
+    "pyarrow>=26.0.1",
+    "python-multipart>=0.0.34",
+    "pyyaml>=6.0.3",
+    "requests>=2.34.2",
+    "scikit-learn>=1.9.1",
+    "typer>=0.28.0",
+    "uvicorn[standard]>=0.57.0",
+]
+
+[project.scripts]
+solarcheck = "solarcheck.cli:app"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/solarcheck"]
+
+[dependency-groups]
+dev = [
+    "ipykernel>=7.4.0",
+    "jupyterlab>=4.6.6",
+    "pytest>=9.2.0",
+]
