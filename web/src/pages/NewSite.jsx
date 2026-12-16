@@ -1,5 +1,5 @@
 ﻿import { useEffect, useRef, useState } from 'react';
-import { api } from '../api.js';
+import { api, STATIC } from '../api.js';
 
 const STEP_LABEL = { starting: 'Starting', load: 'Reading files', check: 'Quality checks', daily: 'Daily totals', train: 'Training model', alerts: 'Finding alerts', report: 'Writing report' };
 const RUN_STEPS = ['load', 'check', 'daily', 'train', 'alerts', 'report'];
@@ -22,6 +22,8 @@ function Upload({ onUploaded }) {
   const [err, setErr] = useState(null);
   const [drag, setDrag] = useState(false);
   const input = useRef(null);
+  const [offlineMode, setOfflineMode] = useState(STATIC);
+  useEffect(() => { api.mode().then((m) => setOfflineMode(m === 'static')); }, []);
 
   const send = async (fileList) => {
     const files = [...fileList];
@@ -35,6 +37,7 @@ function Upload({ onUploaded }) {
       <div className="panel-head">
         <h2>Upload your plant's data</h2>
         <p className="muted">CSV files or a ZIP of CSVs. One long file or one file per day both work, and meter and weather files can be uploaded together. About one year of 1–15 minute data is ideal.</p>
+        {offlineMode && <p className="error">This online demo has no server, so uploads are switched off here. The live upload runs on the full version on a PC.</p>}
       </div>
       <div
         className={`drop ${drag ? 'drag' : ''}`}
