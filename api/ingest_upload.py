@@ -222,7 +222,7 @@ def build_site(
     frames = []
     for part, step in pieces:
         if len(steps) > 1 and round(step) < grid:
-            part = part.resample(f"{grid}s", label="right", closed="right").mean()
+            part = part.resample(f"{grid}s", label="left", closed="left").mean()
         frames.append(part)
     if len(steps) > 1:
         notes.append(f"Files had different reading intervals ({', '.join(f'{s/60:g} min' for s in steps)}), "

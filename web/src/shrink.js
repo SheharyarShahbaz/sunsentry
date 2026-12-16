@@ -29,7 +29,7 @@ function format(mins) {
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())} ${pad(d.getUTCHours())}:${pad(d.getUTCMinutes())}:00`;
 }
 
-// Average one CSV text onto 15-minute steps (labelled by the end of the step). Returns null if already coarse.
+// Average one CSV text onto 15-minute steps (labelled by the start of the step). Returns null if already coarse.
 export function averageCsv(text) {
   const lines = text.split(/\r?\n/);
   const header = lines[0].split(',').map((h) => h.trim().replace(/^"|"$/g, ''));
@@ -53,7 +53,7 @@ export function averageCsv(text) {
     const cells = line.split(',');
     const t = minutes(cells[ti] || '');
     if (t == null) continue;
-    const end = Math.ceil(t / STEP_MIN) * STEP_MIN;
+    const end = Math.floor(t / STEP_MIN) * STEP_MIN; // label by the step's start, so no reading spills into the next day
     let b = buckets.get(end);
     if (!b) { b = { sum: new Float64Array(n), cnt: new Uint32Array(n) }; buckets.set(end, b); }
     for (let c = 0; c < n; c++) {
