@@ -206,14 +206,14 @@ def build_results(out_dir: Path, config_path: Path | None = None, extra: dict | 
 
     # --- model comparison: every model tried, feature sets compared, feature importance ---
     mc_path = out_dir / "model_comparison.csv"
-    if mc_path.is_file():
-        mc = pd.read_csv(mc_path)
+    mc = pd.read_csv(mc_path) if mc_path.is_file() else None
+    if mc is not None and {"model", "total_abs_error_pct"} <= set(mc.columns):
         result["model_comparison"] = [
             {
                 "model": r.model,
                 "error_pct": _round(r.total_abs_error_pct),
-                "r2": _round(r.r2, 3),
-                "mae_kwh": _round(r.mae_kwh, 1),
+                "r2": _round(getattr(r, "r2", None), 3),
+                "mae_kwh": _round(getattr(r, "mae_kwh", None), 1),
                 "winter_error_pct": _round(getattr(r, "tae_pct_DJF", None)),
             }
             for r in mc.sort_values("total_abs_error_pct").itertuples(index=False)
